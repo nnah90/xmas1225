@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>1130-記憶翻牌</title>
+    <style>
+        #board{
+            display: grid;
+            grid-template-columns: repeat(4,120px);
+            grid-template-rows: 120px 120px 120px;
+            margin: 30px;
+        }
+        .card{
+            width: 100px;
+            height: 100px;
+            border: solid 1px black;
+            border-radius: 10px;
+            font-size: 64pt;
+            font-family:Impact, Haettenschweiler, 'Arial Narrow Bold', sans-serif;
+            text-align: center;
+        }
+        .flip {
+            transform: rotateY(180deg);
+            transition: transform 0.7s;
+        }
+    </style>
+    <script>
+        let game={};
+        function getElm(id){
+                return document.getElementById(id);
+        }
+        function getRandom(min,max){
+                return Math.floor(Math.random()*(max-min+1))+min;
+        }
+        function game_init(){
+            game.playing=false;
+            game.turn=[-1,-1];
+            game.wins=0;
+            game.nums=[1,1,2,2,3,3,4,4,5,5,6,6];
+            game.nums.forEach((n)=>{
+                let a=document.createElement("div");
+                a.className="card";
+                a.addEventListener("click",choose);
+                getElm("board").appendChild(a);
+            });
+        }
+        function game_start(){
+            if (game.playing) return;
+            game.playing=true;
+            games.nums.sort((a,b)=>(Math.random()-0.5));/*打亂*/
+
+
+            let cards=Array.from(document.getElementsByClassName("card"));
+                
+            let tid=setInterval(()=>{
+                cards.forEach((c)=>{
+                    c.innerHTML=getRandom(1,6);
+                });
+            },100);
+            setTimeout(()=>{
+                clearInterval(tid);
+                    cards.forEach((c,i)=>{
+                        c.innerHTML=game.nums[i];
+                    });
+                setTimeout(()=>{
+                    cards.forEach((c)=>{
+                        c.innerHTML="?";
+                    });
+                    
+                },3000);
+            },3000);
+            
+        }
+        function game_stop(){
+            game.wins=0;
+            game.playing=false;
+        }
+        function choose(){
+            if(game.turn[1]>=0) return;
+            let me=event.target;
+            let cards=Array.from(document.getElementsByClassName("card"));
+            let idx=cards.findIndex((c)=>(c==me));
+
+            cards[idx].innerHTML=game.nums[idx];
+            if(game.turn[0]==-1){
+                game.turn[0]=idx;
+            }
+            else{
+                game.turn[1]=idx;
+                if(game.nums[game.turn[0]]==game.nums[game.turn[1]]){
+                    game.turn[0]=-1;
+                    game.turn[1]=-1;
+                    game.wins++;
+                    if(game.wins==6) game_stop();
+                }
+                else{
+                    setTimeout(()=>{
+                        cards[game.turn[0]].innerHTML="?";
+                        cards[game.turn[0]].innerHTML="?";
+                        game.turn[0]=-1;
+                        game.turn[1]=-1;
+                    },2000);
+                }
+            }
+        }
+
+    </script>
+</head>
+<body onload="game_init();">
+    <button onclick="game_start();">遊戲開始</button>
+    <div id="board"></div>
+    
+</body>
+</html>
