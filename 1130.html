@@ -47,7 +47,8 @@
         function game_start(){
             if (game.playing) return;
             game.playing=true;
-            games.nums.sort((a,b)=>(Math.random()-0.5));/*打亂*/
+            game.wins=0;
+            game.nums.sort((a,b)=>(Math.random()-0.5));/*打亂*/
 
 
             let cards=Array.from(document.getElementsByClassName("card"));
